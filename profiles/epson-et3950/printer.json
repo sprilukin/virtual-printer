@@ -1,7 +1,7 @@
 {
   "format": 1,
   "name": "epson-et3950",
-  "description": "Scrubbed capture of EPSON ET-3950 Series, from a Print Vellum 1.15.0 report; ipps:// with a self-signed certificate. The report has no DNS-SD record or printer name/URI: those are reconstructed. INFERRED, NOT RECORDED: refuses a job that sends printer-resolution with ipp-attribute-fidelity",
+  "description": "Capture of EPSON ET-3950 Series; ipps:// with a self-signed certificate. The DNS-SD record and printer name/URI are reconstructed. INFERRED, NOT RECORDED: refuses a job that sends printer-resolution with ipp-attribute-fidelity",
   "ipp_version": "2.0",
   "attributes": [
     {
