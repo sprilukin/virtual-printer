@@ -87,6 +87,8 @@ class Validator:
     def __init__(self, profile: dict[str, Any]):
         self.attrs = {a["name"]: a for a in profile["attributes"]}
         self.mode = profile.get("options", {}).get("validation", "strict")
+        # job attributes the printer cannot follow even though it advertises them
+        self.refused = set(profile.get("options", {}).get("refuse_attributes", []))
 
     def supported(self, name: str) -> dict[str, Any] | None:
         return self.attrs.get(f"{name}-supported")
@@ -169,7 +171,27 @@ class Validator:
             out.code = UNSUPPORTED_FORMAT
         elif out.unsupported:
             out.code = UNSUPPORTED_VALUES if self.mode == "strict" else OK_SUBSTITUTED
+        self._apply_refused(request, out)
         return out
+
+    def _apply_refused(self, request: dict[str, Any], out: Outcome) -> None:
+        """`options.refuse_attributes`: refuse the job if it demands fidelity, else substitute."""
+        hit = [
+            a
+            for g in request["groups"]
+            if g["tag"] == "job-attributes"
+            for a in g["attributes"]
+            if a["name"] in self.refused
+        ]
+        if not hit:
+            return
+        out.unsupported += [a for a in hit if a not in out.unsupported]
+        out.notes += [f"{a['name']} refused by this printer" for a in hit]
+        fidelity = ipp.find_attr(request, "ipp-attribute-fidelity", "operation-attributes")
+        if self.mode == "strict" and fidelity and fidelity["values"] == [True]:
+            out.code = UNSUPPORTED_VALUES
+        elif out.code == OK:
+            out.code = OK_SUBSTITUTED
 
 
 def _describe(a: dict[str, Any]) -> str:

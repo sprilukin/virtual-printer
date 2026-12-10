@@ -54,6 +54,7 @@ curl -s localhost:7310/jobs/1                                                   
 | Profile | Kind | What it models |
 |---|---|---|
 | `brother-dcp-l1630w` | real capture, scrubbed | mono laser, one-sided, 600 dpi raster, fixed margins |
+| `epson-et3950` | real capture, scrubbed (DNS-SD record reconstructed) | colour inkjet over `ipps://` (self-signed), duplex, 300/600 dpi raster, 3 mm or zero margins; refuses `printer-resolution` when the job demands fidelity (inferred, not recorded) |
 | `duplex-color-laser-300dpi` | overlay | auto duplex, colour, 300 dpi |
 | `duplex-mono-laser-normal` | overlay | native duplex on a mono laser |
 | `borderless-inkjet-letter` | overlay | small margins, Letter default |

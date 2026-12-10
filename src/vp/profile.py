@@ -293,6 +293,9 @@ def validate(profile: dict[str, Any]) -> None:
         errors.append("options.state_reasons must be a list of keywords")
     if opts.get("printer_state", "stopped") != "stopped":
         errors.append("options.printer_state must be 'stopped' when present")
+    refused = opts.get("refuse_attributes", [])
+    if not isinstance(refused, list) or not all(isinstance(r, str) for r in refused):
+        errors.append("options.refuse_attributes must be a list of attribute names")
     nf = opts.get("not_found")
     if nf is not None and not (
         isinstance(nf, dict) and all(isinstance(v, str) for v in nf.values())

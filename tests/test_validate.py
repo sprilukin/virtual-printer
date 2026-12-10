@@ -93,3 +93,26 @@ def test_overlays_change_what_is_accepted():
     assert not v.validate(
         request(ipp.attr("printer-resolution", "resolution", ipp.resolution(600)))
     ).accepted
+
+
+@pytest.mark.parametrize(
+    ("fidelity", "mode", "code"),
+    [(True, "strict", 0x040B), (False, "strict", 0x0001), (True, "lenient", 0x0001)],
+)
+def test_refused_attribute(fidelity, mode, code):
+    printer = profile.load("epson-et3950", PROFILES)
+    printer["options"]["validation"] = mode
+    req = ipp.make_request("Print-Job", "ipps://localhost/ipp/print")
+    req["groups"][0]["attributes"].append(ipp.attr("ipp-attribute-fidelity", "boolean", fidelity))
+    resolution = ipp.attr("printer-resolution", "resolution", ipp.resolution(600))
+    req["groups"].append({"tag": "job-attributes", "attributes": [resolution]})
+    outcome = Validator(printer).validate(req)
+    assert outcome.code == code
+    assert [a["name"] for a in outcome.unsupported] == ["printer-resolution"]
+
+
+def test_fidelity_without_refused_attribute_is_accepted():
+    printer = profile.load("epson-et3950", PROFILES)
+    req = ipp.make_request("Print-Job", "ipps://localhost/ipp/print")
+    req["groups"][0]["attributes"].append(ipp.attr("ipp-attribute-fidelity", "boolean", True))
+    assert Validator(printer).validate(req).code == 0x0000
