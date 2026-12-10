@@ -55,6 +55,8 @@ curl -s localhost:7310/jobs/1/pages/1.png -o page1.png
 
 `options.not_found` (`{"server": "...", "content_type": "text/html"}`) makes every path except the profile's IPP resource (`rp` in `dnssd_txt`) answer an empty HTTP 404 with those headers; `options.real_model_name: true` lets `printer-make-and-model` skip the `Virtual ` prefix (`printer-name` still needs `[VIRTUAL]`). Shipped example: `epson-et3950-inferred`, an inferred profile, not recorded from a real printer. `options.state_reasons` (a list of keywords, e.g. `["toner-low-report"]`) is reported on every request; `options.printer_state: "stopped"` reports `printer-state=stopped` without any reason. Shipped overlays using them: `toner-low-only`, `stopped-no-reason`. The overlays `unsupported-no-raster`, `unsupported-150dpi` and `color-only-inkjet` change only capabilities.
 
+`options.refuse_attributes` (a list of job attribute names) models a printer that cannot follow a setting it advertises. A job sending one with `ipp-attribute-fidelity=true` gets `client-error-attributes-or-values-not-supported`; without fidelity, or in lenient mode, it is accepted with `successful-ok-ignored-or-substituted-attributes`. Shipped example: `epson-et3950` refuses `printer-resolution`. That behaviour is inferred from a failed job in a client's log, not recorded from the printer.
+
 ## Faults
 
 Startup faults go in the profile (or an overlay's `options`): `"options": {"faults": [{"type": "busy", "params": {"count": 1}}]}`. Request-level faults accept `count`: they fire that many times, then switch themselves off. Without it they stay on until cleared.
